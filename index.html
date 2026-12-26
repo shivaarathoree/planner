@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guardian: the last 19 days</title>
+<meta name="claude:search" content="A calm, minimal green clock with a 60-tick dial for the time left in the hour. An hourly reel and productivity tracker for 13 to 31 December, played as a game where you restore a planet. You log a reel and a finished task each hour, fill two rings and view heat maps, saved in your browser.">
+<style>
+:root{color-scheme:dark;--bg:#04080b;--card:#0a1a17;--ink:#c9ffe6;--mut:#5fae8c;--fill:#10271f;--line:#154533;--reel:#8fe9ff;--work:#2dffa0;--blue:#2dffa0;--c1:#2dffa0;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "SF Mono",Menlo,Consolas,"Courier New",monospace;background:radial-gradient(ellipse at 50% 0,#0c202b,#04080b 60%) fixed #04080b}
+main{max-width:520px;margin:auto;padding:20px 16px 110px}
+h1{font-size:34px;letter-spacing:-.02em;margin:0}
+h2{font-size:22px;margin:28px 0 10px}
+p{margin:4px 0;color:var(--mut);font-size:15px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-top:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:var(--fill);border-radius:12px;padding:10px 14px;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.95)}button:disabled{opacity:.35}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hero{display:flex;align-items:center;gap:18px}
+#ring{position:relative;width:132px;height:132px;flex:none}
+#ring svg{transform:rotate(-90deg)}
+circle{fill:none;stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset .6s}
+#earth{position:absolute;inset:0;display:grid;place-items:center;font-size:48px;transition:filter .6s}
+.hero b{display:block;font-size:22px}
+.row{display:flex;gap:12px;align-items:center;margin-top:12px}
+.row .chk{width:48px;height:48px;border-radius:50%;flex:none;font-size:22px;padding:0;background:transparent;border:3px solid var(--c)}
+.row .chk.on{background:var(--c);color:var(--card)}
+input,textarea,select{width:100%;background:var(--fill);border:0;border-radius:12px;padding:12px}
+select{width:auto}textarea{height:90px;font-size:13px;margin:8px 0}
+.li{display:flex;width:100%;justify-content:space-between;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--fill);padding:12px 2px;gap:10px}
+.li span{color:var(--mut);flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.li.sel{color:var(--blue);font-weight:600}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+#days button{padding:10px 0}#days small{color:var(--mut)}
+#map{display:grid;grid-template-columns:40px repeat(19,minmax(0,1fr));gap:3px;align-items:center;font-size:10px;color:var(--mut)}
+#map button{padding:0;aspect-ratio:1;border-radius:3px;min-width:0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+nav button{flex:1;max-width:160px;background:none;color:var(--mut)}nav button.on{color:var(--blue);background:var(--fill);font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:30px;font-size:15px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s}
+.card{border-radius:6px;border:1px solid var(--line)}button,input,textarea,select{border-radius:4px}input{font-size:16px}
+h1{font-size:26px}h2{font-size:18px}
+#dial{position:relative;width:min(100%,360px);margin:12px auto 0;aspect-ratio:1;--c1:#2dffa0}
+#dial.late{--c1:#ffd27a}
+#dial svg{width:100%;height:100%;display:block}
+#dial line{stroke:var(--line);stroke-width:3;stroke-linecap:round;transition:stroke 1.5s}
+#dial line.on{stroke:var(--c1)}
+#dial .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#dial .mid::before{content:"";position:absolute;inset:17%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c1) 16%,transparent),transparent 70%);animation:breathe 10s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.18);opacity:.45}}
+#left{font-size:clamp(3rem,17vw,4.4rem);font-weight:700;line-height:1.1;color:var(--c1);font-variant-numeric:tabular-nums;text-shadow:0 0 18px color-mix(in srgb,var(--c1) 55%,transparent)}
+#dial small{color:var(--mut);font-size:13px}
+#year{text-align:center;margin:18px 0 6px}
+#code{font-size:clamp(1.1rem,6.6vw,2rem);font-weight:700;color:var(--work);white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(45,255,160,.5)}
+#units{display:grid;grid-template-columns:repeat(7,1fr);width:20ch;margin:auto;font-size:clamp(1.1rem,6.6vw,2rem);max-width:100%}
+#units span{font-size:10px;color:var(--mut)}
+#dots{display:grid;grid-template-columns:repeat(19,1fr);gap:4px;margin:14px 0 6px}
+#dots i{aspect-ratio:1;border-radius:2px;background:var(--work)}
+#dots i.past{background:var(--fill)}#dots i.now{background:#eafff5;box-shadow:0 0 10px var(--work)}
+.li.lost b,.li.lost span{color:#ff4d5e;text-decoration:line-through}.li.lost i{color:#ff4d5e;font-style:normal;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--bg:#0a0d0c;--card:#121716;--ink:#d5e2dc;--mut:#7f948b;--fill:#1b2421;--work:#57c99a;--reel:#8bbfd0;--blue:#57c99a;--c1:#57c99a}
+body{background:var(--bg)}.card{border:0}
+#dial{--c1:#57c99a}#dial line{stroke-width:2}#dial .mid::before{display:none}
+#left,#code{text-shadow:none;font-weight:400}#dots i.now{box-shadow:none}
+</style></head><body><main>
+<section id="today">
+<h1 id="date">Today</h1><p id="clock"></p>
+<div id="dial"><svg viewBox="0 0 200 200" aria-hidden="true"></svg><div class="mid"><small>This hour has</small><div id="left" role="timer">60:00</div><small id="note">left</small></div></div>
+<div id="year"><div id="code"></div><div id="units"><span>yrs</span><span>mth</span><span>wks</span><span>day</span><span>hrs</span><span>min</span><span>sec</span></div><div id="dots"></div><p id="daysleft"></p></div>
+<div class="card hero"><div id="ring"><svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true"></svg><div id="earth">🌍</div></div><div><b id="rank"></b><p id="stats"></p></div></div>
+<div class="card"><b id="slot"></b> <button id="back">Back to now</button>
+<div class="row" style="--c:var(--reel)"><button class="chk" id="cr" aria-label="Reel posted">✓</button><input id="ir" placeholder="Reel: link or idea" aria-label="Reel link or idea"></div>
+<div class="row" style="--c:var(--work)"><button class="chk" id="cw" aria-label="Task done">✓</button><input id="iw" placeholder="What did you get done?" aria-label="What you got done"></div>
+<p id="saved" role="status">Type, then press return to tick it off.</p></div>
+<h2>Timeline</h2><div class="card" id="list"></div>
+</section>
+<section id="history" hidden>
+<h1>History</h1>
+<div class="card"><div id="days"></div></div>
+<h2>Every hour</h2><div class="card"><div id="map"></div><p>13 to 31 December, left to right. Brighter green means more done. Red means the hour passed with nothing ticked (midnight to 7 am is left out for sleep).</p></div>
+</section>
+<section id="settings" hidden>
+<h1>Settings</h1>
+<div class="card" hidden><p>Active hours</p><select id="from" aria-label="Start hour"></select> to <select id="to" aria-label="End hour"></select></div>
+<div class="card"><p>Your data stays in this browser. Copy a backup each night.</p><textarea id="box" aria-label="Backup data"></textarea><button id="copy">Copy backup</button> <button id="restore">Restore</button></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<nav><button data-v="today" class="on">Today</button><button data-v="history">History</button><button data-v="settings">Settings</button></nav>
+<script>
+const KEY='guardian-dec-2026',$=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let S={from:0,to:24,days:{}},ok=true,follow=true,armed=false,timer;
+const toast=m=>{$('toast').textContent=m;$('toast').style.opacity=1;clearTimeout(timer);timer=setTimeout(()=>$('toast').style.opacity=0,2200)};
+try{const v=localStorage.getItem(KEY);if(v)S=JSON.parse(v)}catch(e){ok=false;$('saved').textContent='Saved data couldn’t be read, so saving is paused.'}
+const at=(d,h)=>new Date(2026,11,d,h);
+const nowSlot=()=>{const n=new Date();return n<at(13,0)?{d:13,h:S.from}:n>=at(32,0)?{d:31,h:S.to-1}:{d:n.getDate(),h:n.getHours()}};
+S.from=0;S.to=24;
+let cur=nowSlot();
+const DAYS=[...Array(19).keys()].map(i=>i+13),HOURS=[...Array(24).keys()];
+const label=h=>((h%12)||12)+(h%24<12?' am':' pm');
+const get=(d,h)=>(S.days[d]||{})[h]||{};
+const text=(e,k)=>k=='r'?e.rn||'':e.wn??e.n??'';
+const shown=(d,h)=>(h>=S.from&&h<S.to)||!!(S.days[d]||{})[h];
+const count=(d,k)=>Object.values(S.days[d]||{}).filter(e=>e[k]).length;
+const part=(d,k)=>Math.min(1,count(d,k)/(S.to-S.from));
+const pct=d=>(part(d,'r')+part(d,'w'))/2;
+const mix=p=>p?`color-mix(in srgb,var(--work) ${Math.round(25+p*75)}%,var(--fill))`:'var(--fill)';
+function set(k,v){const d=S.days[cur.d]||(S.days[cur.d]={});(d[cur.h]||(d[cur.h]={}))[k]=v;
+ if(!ok)return;try{localStorage.setItem(KEY,JSON.stringify(S));$('saved').textContent='Saved'}catch(e){$('saved').textContent='Not saving. Copy a backup now.'}}
+const future=()=>new Date()<at(cur.d,cur.h);
+function done(k,v){if(future()){toast('This hour hasn’t started yet');return}set(k,v);const e=get(cur.d,cur.h);if(v)toast(e.r&&e.w?'Hour saved. The world thanks you.':'+10 XP');draw()}
+function ring(){
+ $('ring').firstChild.innerHTML=[['r',58,'reel'],['w',44,'work']].map(([k,r,c])=>{const L=2*Math.PI*r,p=part(cur.d,k);return `<circle cx="66" cy="66" r="${r}" style="stroke:var(--fill)"/>`+(p?`<circle cx="66" cy="66" r="${r}" style="stroke:var(--${c})" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-p)}"/>`:'')}).join('');
+ $('earth').style.filter=`grayscale(${1-pct(cur.d)})`;
+ let xp=0;Object.values(S.days).forEach(d=>Object.values(d).forEach(e=>xp+=(e.r?10:0)+(e.w?10:0)+(e.r&&e.w?5:0)));
+ $('rank').textContent=['Recruit','Scout','Guardian','Sentinel','World saver'][[300,1000,2500,5000].filter(x=>xp>=x).length];
+ let d=nowSlot().d,streak=pct(d)>=.5?1:0;for(d--;d>=13&&pct(d)>=.5;d--)streak++;
+ $('stats').textContent=count(cur.d,'r')+' of '+(S.to-S.from)+' reels, '+count(cur.d,'w')+' tasks. '+xp+' XP, '+streak+'-day streak.';
+}
+const wasted=(d,h)=>h>=7&&Date.now()>=+at(d,h+1)&&!get(d,h).r&&!get(d,h).w;
+function draw(){
+ const e=get(cur.d,cur.h);
+ $('date').textContent=cur.d+' December';
+ $('slot').textContent=label(cur.h)+' to '+label(cur.h+1);
+ $('back').hidden=follow;
+ for(const k of['r','w']){const c=$('c'+k),i=$('i'+k);c.className='chk'+(e[k]?' on':'');c.setAttribute('aria-pressed',!!e[k]);if(document.activeElement!==i)i.value=text(e,k)}
+ ring();
+ $('list').replaceChildren(...HOURS.filter(h=>shown(cur.d,h)).map(h=>{const x=get(cur.d,h),b=el('button','li'+(h==cur.h?' sel':'')+(wasted(cur.d,h)?' lost':''));b.append(el('b','',label(h)),el('span','',text(x,'r')||text(x,'w')),el('i','',wasted(cur.d,h)?'✕':(x.r?'🎬':'')+(x.w?'✅':'')));b.onclick=()=>pick(cur.d,h);return b}));
+ $('days').replaceChildren(...[...'SMTWTFS'].map(t=>el('small','',t)),...DAYS.map(d=>{const b=el('button','',d),p=pct(d);b.style.background=mix(p);if(p>.6)b.style.color='var(--card)';b.onclick=()=>pick(d,S.from);return b}));
+ $('map').replaceChildren(...HOURS.filter(h=>DAYS.some(d=>shown(d,h))).flatMap(h=>[el('span','',label(h)),...DAYS.map(d=>{const x=get(d,h),b=el('button');b.style.background=wasted(d,h)?'#ff4d5e':mix(x.r&&x.w?1:x.r||x.w?.4:0);b.setAttribute('aria-label',d+' December '+label(h));b.onclick=()=>pick(d,h);return b})]));
+}
+function view(v){for(const s of['today','history','settings'])$(s).hidden=s!==v;document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.v==v?'on':'');scrollTo(0,0)}
+function pick(d,h){document.activeElement.blur();cur={d,h};const n=nowSlot();follow=d==n.d&&h==n.h;view('today');draw()}
+for(const k of['r','w']){const i=$('i'+k);
+ $('c'+k).onclick=()=>done(k,!get(cur.d,cur.h)[k]);
+ i.oninput=()=>{follow=false;$('back').hidden=false;set(k=='r'?'rn':'wn',i.value)};
+ i.onkeydown=e=>{if(e.key=='Enter'){i.blur();if(i.value.trim())done(k,true);else draw()}};
+ i.onchange=()=>{const n=nowSlot();if(cur.d==n.d&&cur.h==n.h)follow=true}}
+$('back').onclick=()=>{const n=nowSlot();pick(n.d,n.h)};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+function tick(){const n=new Date(),s=nowSlot();
+ $('clock').textContent=n<at(13,0)?'Mission starts 13 December.':n>=at(32,0)?'Mission complete.':n.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ if(follow&&(s.d!==cur.d||s.h!==cur.h)&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){cur=s;draw()}}
+function opts(){for(const[id,a,b]of[['from',0,S.to-1],['to',S.from+1,24]]){const s=$(id);s.replaceChildren();for(let h=a;h<=b;h++)s.add(new Option(h==24?'midnight':label(h),h));s.value=S[id];s.onchange=()=>{S[id]=+s.value;if(ok)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Couldn’t save')}opts();draw()}}}
+$('copy').onclick=()=>{const t=JSON.stringify(S);$('box').value=t;$('box').select();const no=()=>toast('Copy the selected text');navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast('Backup copied'),no):no()};
+$('box').oninput=()=>armed=false;
+$('restore').onclick=()=>{try{const v=JSON.parse($('box').value);if(!v.days||!(v.from<v.to))throw 0;if(!armed){armed=true;toast('Tap Restore again to replace');return}localStorage.setItem(KEY,JSON.stringify(v));S=v;S.from=0;S.to=24;ok=true;armed=false;opts();draw();toast('Restored')}catch(e){toast('Couldn’t restore that backup')}};
+opts();draw();tick();setInterval(tick,1000);
+const NS='http://www.w3.org/2000/svg',ticks=[...Array(60).keys()].map(i=>{const l=document.createElementNS(NS,'line');for(const[k,v]of Object.entries({x1:100,x2:100,y1:6,y2:i%5?15:21,transform:`rotate(${i*6} 100 100)`}))l.setAttribute(k,v);$('dial').firstChild.append(l);return l});
+const dots=DAYS.map(()=>$('dots').appendChild(el('i')));
+let seen;
+function clock(){
+ const hr=new Date().getHours();if(hr!==seen){seen=hr;draw()}
+ const n=Date.now(),end=+at(32,0),start=+at(13,0);
+ const h=new Date(n);h.setMinutes(60,0,0);const sec=Math.ceil((h-n)/1000),p=x=>String(x).padStart(2,'0');
+ const over=n>=end;
+ $('left').textContent=over?'00:00':p(Math.floor(sec/60))+':'+p(sec%60);
+ $('note').textContent=over?'The 19 days are complete':sec<=600?'left. Finish gently.':'left';
+ $('dial').classList.toggle('late',!over&&sec<=600);
+ const gone=60-Math.ceil(sec/60);ticks.forEach((t,i)=>t.setAttribute('class',!over&&i>=gone?'on':''));
+ let r=Math.max(0,Math.ceil((end-n)/1000));
+ $('code').textContent=[31536000,2592000,604800,86400,3600,60,1].map(u=>{const q=Math.floor(r/u);r%=u;return p(q)}).join(':');
+ const idx=Math.floor((n-start)/86400000),days=Math.max(0,Math.min(19,Math.ceil((end-n)/86400000)));
+ $('daysleft').textContent=days+(days==1?' day left':' days left');
+ dots.forEach((d,i)=>d.className=i<idx?'past':i==idx?'now':'');
+}
+clock();setInterval(clock,250);
+</script></body></html>
